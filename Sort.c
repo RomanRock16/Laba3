@@ -15,42 +15,51 @@ Deck* bubble_sort(Deck* deck, int parametr){
         return deck;
     }
     
-    Node* left = deck->head;
-    Node* right = deck->tail;
+    Deck depo = {0};
+    init_deck(&depo);
     int swapped = 1;
+    Node* current_node = {0};
+    Node* next_node = {0};
 
-    while(swapped && (left != right)){
-        Node* current = left;
+    while(swapped){
+//Пробегаем вправо
         swapped = 0;
-
-        while(current != right){
-            if (need_swap(current->data, current->next->data, parametr)){
-                int pop = current->data;
-                current->data = current->next->data;
-                current->next->data = pop;
+        current_node = pop_head(deck);
+        while((next_node = pop_head(deck)) != NULL){
+            if (need_swap(current_node->data, next_node->data, parametr)){
                 swapped = 1;
+                push_tail(&depo, next_node);
             }
-            current = current->next;
+            else{
+                push_tail(&depo, current_node);
+                current_node = next_node;
+            }
         }
-        right = right->prev;
+        push_tail(&depo, current_node);
 
-        if (swapped == 0 || left == right){break;}
-
-        current = right;
+        if (swapped == 0){
+            while((current_node = pop_head(&depo)) != NULL){
+                push_tail(deck, current_node);
+            }
+            free_deck(&depo);
+            return deck;
+        }
+//Пробегаем влево
         swapped = 0;
-
-        while(current != left){
-            if (need_swap(current->prev->data, current->data, parametr)){
-                int pop = current->prev->data;
-                current->prev->data = current->data;
-                current->data = pop;
+        current_node = pop_tail(&depo);
+        while((next_node = pop_tail(&depo)) != NULL){
+            if (need_swap(next_node->data, current_node->data, parametr)){
                 swapped = 1;
+                push_head(deck, next_node);
             }
-            current = current->prev;
+            else{
+                push_head(deck, current_node);
+                current_node = next_node;
+            }
         }
-        left = left->next;
-
-        if (swapped == 0 || left == right){break;}
+        push_head(deck, current_node);
     }
+
+    free_deck(&depo);
     return deck;
 }

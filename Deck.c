@@ -5,81 +5,80 @@ void init_deck(Deck* deck){
     deck->tail = NULL;
 }
 
-void push_head(Deck* deck, int value){
-    Node* new_node = (Node*)malloc(sizeof(Node));
-    new_node->data = value;
-    new_node->prev = NULL;
+Node* create_node(int value){
+    Node* node = (Node*)malloc(sizeof(Node));
+    if (node == NULL){return NULL;}
+    node->data = value;
+    node->next = NULL;
+    node->prev = NULL;
+    return node;
+}
 
+void push_head(Deck* deck, Node* node){
+    if (node == NULL){return;}
     if (deck->head == NULL){
-        new_node->next = NULL;
-        deck->head = new_node;
-        deck->tail = new_node;
+        deck->head = node;
+        deck->tail = node;
     }
     else{
-        new_node->next = deck->head;
-        deck->head->prev = new_node;
-        deck->head = new_node;
+        node->next = deck->head;
+        deck->head->prev = node;
+        deck->head = node;
     }
 }
 
-void push_tail(Deck* deck, int value){
-    Node* new_node = (Node*)malloc(sizeof(Node));
-    new_node->data = value;
-    new_node->next = NULL;
-
+void push_tail(Deck* deck, Node* node){
+    if (node == NULL){return;}
     if (deck->tail == NULL){
-        new_node->prev = NULL;
-        deck->head = new_node;
-        deck->tail = new_node;
+        deck->head = node;
+        deck->tail = node;
     }
     else{
-        new_node->prev = deck->tail;
-        deck->tail->next = new_node;
-        deck->tail = new_node;
+        node->prev = deck->tail;
+        deck->tail->next = node;
+        deck->tail = node;
     }
 }
 
-int pop_head(Deck* deck, int* out_value){
+Node* pop_head(Deck* deck){
     if (deck->head == NULL){
-        return 0;
+        return NULL;
+    }
+    Node* temp = deck->head;
+    if (deck->head == deck->tail){
+        deck->head = NULL;
+        deck->tail = NULL;
     }
     else{
-        Node* temp = deck->head;
-        *out_value = deck->head->data;
-        if (deck->head == deck->tail){
-            deck->head = NULL;
-            deck->tail = NULL;
-        }
-        else{
-            deck->head = deck->head->next;
-            deck->head->prev = NULL;
-        }
-        free(temp);
+        deck->head = deck->head->next;
+        deck->head->prev = NULL;
     }
-    return 1;
+    temp->next = NULL;
+    temp->prev = NULL;
+    return temp;
 }
 
-int pop_tail(Deck* deck, int* out_value){
+Node* pop_tail(Deck* deck){
     if (deck->tail == NULL){
-        return 0;
+        return NULL;
+    }
+    Node* temp = deck->tail;
+    if (deck->head == deck->tail){
+        deck->head = NULL;
+        deck->tail = NULL;
     }
     else{
-        Node* temp = deck->tail;
-        *out_value = deck->tail->data;
-        if (deck->head == deck->tail){
-            deck->head = NULL;
-            deck->tail = NULL;
-        }
-        else{
-            deck->tail = deck->tail->prev;
-            deck->tail->next = NULL;
-        }
-        free(temp);
+        deck->tail = deck->tail->prev;
+        deck->tail->next = NULL;
     }
-    return 1;
+    temp->next = NULL;
+    temp->prev = NULL;
+    return temp;
 }
 
 void free_deck(Deck* deck){
-    int empty = 0;
-    while(pop_head(deck, &empty));
+    Node* temp = NULL;;
+    while((temp = pop_head(deck)) != NULL){
+        free(temp);
+    }
 }

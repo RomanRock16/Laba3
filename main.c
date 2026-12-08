@@ -21,10 +21,6 @@ int main(int argc, char* argv[]){
                 printf("Пустой ввод\n");
                 continue;
             }
-            else if (res == -1){
-                printf("Введите менее длинную последовательность\n");
-                continue;
-            }
 
             printf("Введите 1 для сортировки по возрастанию или -1 для сортировки по убыванию:\n");
             parametr = read_sort_parametr();            
