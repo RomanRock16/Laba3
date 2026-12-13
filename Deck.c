@@ -3,6 +3,7 @@
 void init_deck(Deck* deck){
     deck->head = NULL;
     deck->tail = NULL;
+    deck->size = 0;
 }
 
 void push_head(Deck* deck, int value){
@@ -20,6 +21,7 @@ void push_head(Deck* deck, int value){
         deck->head->prev = new_node;
         deck->head = new_node;
     }
+    deck->size++;
 }
 
 void push_tail(Deck* deck, int value){
@@ -37,6 +39,7 @@ void push_tail(Deck* deck, int value){
         deck->tail->next = new_node;
         deck->tail = new_node;
     }
+    deck->size++;
 }
 
 int pop_head(Deck* deck, int* out_value){
@@ -56,6 +59,7 @@ int pop_head(Deck* deck, int* out_value){
         }
         free(temp);
     }
+    deck->size--;
     return 1;
 }
 
@@ -76,6 +80,7 @@ int pop_tail(Deck* deck, int* out_value){
         }
         free(temp);
     }
+    deck->size--;
     return 1;
 }
 
