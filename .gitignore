@@ -3,3 +3,6 @@
 *.exe
 lab
 lab_app
+test_*.txt
+*.o
+lab_app

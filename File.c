@@ -3,7 +3,7 @@
 
 int write_deck_to_file(char* filename, Deck* deck, int paramentr){
     FILE *file_pointer;
-    file_pointer = fopen(filename, "w");
+    file_pointer = fopen(filename, "a");
     int temp = 0;
     
     if (file_pointer == NULL){return 0;}
