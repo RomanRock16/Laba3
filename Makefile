@@ -17,3 +17,5 @@ Graph.o: Graph.c
 		gcc -c -o Graph.o Graph.c
 lab_app: main.o Deck.o Sort.o Input.o File.o Graph.o
 	 	gcc -o lab_app main.o Deck.o Sort.o Input.o File.o Graph.o
+graph: lab_app
+		./lab_app --graph

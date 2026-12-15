@@ -64,6 +64,7 @@ int main(int argc, char* argv[]){
 
         if (generate_test_files(sizes, count)){
             if (run_benchmarks(sizes, count, "benchmark.csv")){
+                system("python3 Graph_Scrypt.py");
                 printf("Замеры завершены и записаны в 'benchmark.csv'\n");
             }
         }
