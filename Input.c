@@ -29,11 +29,17 @@ int read_deck(Deck* deck) {
         token[idx++] = (char)ch;
     }
 
+    if (ch == EOF && deck->head == NULL) {
+        free_deck(deck);
+        return -1;
+    }
+
     if (!parse_and_push(deck, token, &idx) || deck->head == NULL) {
         free_deck(deck);
         return 0;
     }
     return 1;
+
 }
 
 int read_sort_parametr(void) {

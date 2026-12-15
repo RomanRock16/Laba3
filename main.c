@@ -1,19 +1,30 @@
 #include "Deck.h"
 #include "Sort.h"
 #include "Input.h"
+#include "File.h"
 
 int main(int argc, char* argv[]){
     Deck deck;
     init_deck(&deck);
+    int res = 0;
+    int parametr = 0;
+
 
     if (argc == 3 && strcmp(argv[1], "--file") == 0){
+        res = print_file(argv[2]);
+        parametr = 0;
 
-    }
-    else{
+        if (res == 0){
+            printf("Файла нет\n");
+        }
+        else if (res == -1){
+            printf("Файл пуст\n");
+        }
+        printf("\n");
+
         while(1){
-            if (feof(stdin)){break;}
-            int parametr = 0;;
-            int res = 0;
+            parametr = 0;;
+            res = 0;
 
             printf("Введите последовательность чисел через пробел:\n");
             res = read_deck(&deck);
@@ -33,15 +44,21 @@ int main(int argc, char* argv[]){
                 break;
             }
             
-            bubble_sort(&deck, parametr);
-            printf("Отсортированный ряд: ");
-            for (Node* cur = deck.head; cur != NULL; cur = cur->next){
-                printf("%d ", cur->data);
+            if (!write_deck_to_file(argv[2], &deck, parametr)) {
+                printf("Ошибка записи в файл\n");
+                free_deck(&deck);
+                break;
             }
-            printf("\n");
+
+            print_file(argv[2]);
+
             free_deck(&deck);
             printf("Повторить? Введите <Да> или <Нет>:\n");
             if (ask_repeat() != 1){break;}
         }
+
+    }
+    else{
+
     }
 }
