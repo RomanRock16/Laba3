@@ -4,5 +4,6 @@
 
 
 Deck* bubble_sort(Deck* deck, int parametr);
+Deck* heap_sort(Deck* deck, int parametr);
 
 #endif
