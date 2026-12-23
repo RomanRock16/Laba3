@@ -27,7 +27,8 @@ Deck* bubble_sort(Deck* deck, int parametr) {
             if (need_swap(current, next, parametr)) {
                 push_tail(temp_deck, next);
                 swapped = 1;
-            } else {
+            } 
+            else {
                 push_tail(temp_deck, current);
                 current = next;
             }
@@ -80,7 +81,8 @@ Deck* heap_sort(Deck* deck, int parametr) {
             push_tail(left_leaves, temp);
             left_count++;
             sift_up(&root, left_parents, parents_size, left_leaves, left_count, parametr);
-        } else {
+        } 
+        else {
             push_tail(right_leaves, temp);
             right_count++;
             sift_up(&root, right_parents, parents_size, right_leaves, right_count, parametr);
@@ -112,7 +114,8 @@ Deck* heap_sort(Deck* deck, int parametr) {
         if (right_count > 0) {
             pop_tail(right_leaves, &root);
             right_count--;
-        } else {
+        } 
+        else {
             pop_tail(left_leaves, &root);
             left_count--;
         }
@@ -131,12 +134,14 @@ Deck* heap_sort(Deck* deck, int parametr) {
                 if (need_swap(root, right_top, parametr)) {
                     sift_down_branch(&root, right_parents, parents_size, right_leaves, right_count, 1, parametr);
                 }
-            } else {
+            } 
+            else {
                 if (need_swap(root, left_top, parametr)) {
                     sift_down_branch(&root, left_parents, parents_size, left_leaves, left_count, 1, parametr);
                 }
             }
-        } else if (has_left) {
+        } 
+        else if (has_left) {
             if (need_swap(root, left_top, parametr)) {
                 sift_down_branch(&root, left_parents, parents_size, left_leaves, left_count, 1, parametr);
             }
@@ -178,7 +183,8 @@ static void sift_up(int* root, Deck* parents, int parents_size, Deck* leaves, in
         if (need_swap(*root, cur_val, parametr)) {
             push_tail(leaves, *root);
             *root = cur_val;
-        } else {
+        } 
+        else {
             push_tail(leaves, cur_val);
         }
         return;
@@ -220,7 +226,8 @@ static void sift_up(int* root, Deck* parents, int parents_size, Deck* leaves, in
         if (need_swap(par_val, cur_val, parametr)) {
             push_head(parents, par_val);
             k = next_parent;
-        } else {
+        } 
+        else {
             push_head(parents, cur_val);
             push_tail(prefix, par_val);
             while (pop_tail(prefix, &val)) {
@@ -234,7 +241,8 @@ static void sift_up(int* root, Deck* parents, int parents_size, Deck* leaves, in
     if (need_swap(*root, cur_val, parametr)) {
         push_head(parents, *root);
         *root = cur_val;
-    } else {
+    } 
+    else {
         push_head(parents, cur_val);
     }
 
@@ -294,7 +302,8 @@ static void sift_down_parents_rec(int* root, Deck* parents, int parents_size, De
                 push_head(parents, l_val);
             }
             sift_down_parents_rec(root, parents, parents_size, leaves, leaves_size, prefix, cur_pos + 1, target_child, parametr);
-        } else {
+        } 
+        else {
             push_tail(prefix, placed_val);
             push_head(parents, r_val);
             push_head(parents, l_val);
@@ -331,14 +340,17 @@ static void sift_down_parents_rec(int* root, Deck* parents, int parents_size, De
             if (target_child == left_child) {
                 push_head(leaves, r_val);
                 push_head(leaves, placed_val);
-            } else {
+            } 
+            else {
                 push_head(leaves, placed_val);
                 push_head(leaves, l_val);
             }
-        } else {
+        } 
+        else {
             push_head(leaves, placed_val);
         }
-    } else {
+    } 
+    else {
         push_tail(prefix, placed_val);
         if (has_r) {
             push_head(leaves, r_val);
