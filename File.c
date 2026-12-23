@@ -5,31 +5,31 @@ int write_deck_to_file(char* filename, Deck* deck, int paramentr){
     FILE *file_pointer;
     file_pointer = fopen(filename, "a");
     int temp = 0;
-    
+
     if (file_pointer == NULL){return 0;}
 
+    Deck* temp_deck = create_deck();
+    
     fputs("Введённая последовательность: ", file_pointer);
-    for (int i = 0; i < deck->size; i++) {
-        pop_head(deck, &temp);
+    while(pop_head(deck, &temp)){
         fprintf(file_pointer, "%d ", temp);
-        push_tail(deck, temp);
+        push_tail(temp_deck, temp);
     }
-
 
     fputs("\n", file_pointer);
 
-    bubble_sort(deck, paramentr);
+    bubble_sort(temp_deck, paramentr);
     temp = 0;
 
     fputs("Отсортированная последовательность: ", file_pointer);
-    for (int i = 0; i < deck->size; i++) {
-        pop_head(deck, &temp);
+    while(pop_head(temp_deck, &temp)){
         fprintf(file_pointer, "%d ", temp);
         push_tail(deck, temp);
     }
 
     fputs("\n", file_pointer);
     fclose(file_pointer);
+    free_deck(temp_deck);
     return 1;
 }
 

@@ -1,8 +1,8 @@
 #include "Input.h"
 
-void clean_input_buffer(const char* buffer);
+static void clean_input_buffer(const char* buffer);
 
-int parse_and_push(Deck* deck, char* token, int* idx);
+static int parse_and_push(Deck* deck, char* token, int* idx);
 
 int read_deck(Deck* deck) {
     char token[32] = {0};
@@ -29,12 +29,12 @@ int read_deck(Deck* deck) {
         token[idx++] = (char)ch;
     }
 
-    if (ch == EOF && deck->head == NULL) {
+    if (ch == EOF && is_empty(deck)) {
         free_deck(deck);
         return -1;
     }
 
-    if (!parse_and_push(deck, token, &idx) || deck->head == NULL) {
+    if (!parse_and_push(deck, token, &idx) || is_empty(deck)) {
         free_deck(deck);
         return 0;
     }
@@ -74,7 +74,7 @@ int ask_repeat(void) {
     }
 }
 
-int parse_and_push(Deck* deck, char* token, int* idx) {
+static int parse_and_push(Deck* deck, char* token, int* idx) {
     if (*idx == 0) { return 1; }
 
     token[*idx] = '\0';
@@ -91,7 +91,7 @@ int parse_and_push(Deck* deck, char* token, int* idx) {
     return 1;
 }
 
-void clean_input_buffer(const char* buffer) {
+static void clean_input_buffer(const char* buffer) {
     if (strchr(buffer, '\n') == NULL) {
         char trash[128];
         while (fgets(trash, sizeof(trash), stdin) != NULL && strchr(trash, '\n') == NULL);

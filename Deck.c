@@ -1,10 +1,37 @@
 #include "Deck.h"
 
-void init_deck(Deck* deck){
+typedef struct Node{
+    int data;
+    struct Node* next;
+    struct Node* prev;
+}Node;
+
+
+struct Deck{
+    Node* head;
+    Node* tail;
+};
+
+Deck* create_deck(){
+    Deck* deck = (Deck*)malloc(sizeof(Deck));
     deck->head = NULL;
     deck->tail = NULL;
-    deck->size = 0;
+    return deck;
 }
+
+void free_deck(Deck* deck){
+    int temp = 0;
+    while(pop_head(deck, &temp));
+    free(deck);
+}
+
+int is_empty(Deck* deck){
+    if (deck == NULL || deck->head == NULL){
+        return 1;
+    }
+    return 0;
+}
+
 
 void push_head(Deck* deck, int value){
     Node* new_node = (Node*)malloc(sizeof(Node));
@@ -21,7 +48,6 @@ void push_head(Deck* deck, int value){
         deck->head->prev = new_node;
         deck->head = new_node;
     }
-    deck->size++;
 }
 
 void push_tail(Deck* deck, int value){
@@ -39,7 +65,6 @@ void push_tail(Deck* deck, int value){
         deck->tail->next = new_node;
         deck->tail = new_node;
     }
-    deck->size++;
 }
 
 int pop_head(Deck* deck, int* out_value){
@@ -59,7 +84,6 @@ int pop_head(Deck* deck, int* out_value){
         }
         free(temp);
     }
-    deck->size--;
     return 1;
 }
 
@@ -80,11 +104,5 @@ int pop_tail(Deck* deck, int* out_value){
         }
         free(temp);
     }
-    deck->size--;
     return 1;
-}
-
-void free_deck(Deck* deck){
-    int empty = 0;
-    while(pop_head(deck, &empty));
 }
