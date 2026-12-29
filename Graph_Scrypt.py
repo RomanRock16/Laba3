@@ -19,7 +19,6 @@ plt.plot(sizes, heap_times, marker='o', label='Пирамидальная сор
 plt.xlabel("Размер дека")
 plt.ylabel("Время сортировки (сек)")
 plt.title("График работы сортировок")
-plt.yscale("log")
 plt.grid(True)
 plt.legend()
 

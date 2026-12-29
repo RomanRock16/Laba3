@@ -59,7 +59,7 @@ int main(int argc, char* argv[]){
         free_deck(deck);
     }
     else if (argc == 2 && strcmp(argv[1], "--graph") == 0){
-        int sizes[] = {100, 300, 600, 1000, 1200, 1500, 3500, 6000, 7000, 10000};
+        int sizes[] = {3, 5, 8, 10, 15, 20, 25, 30, 35, 40};
         int count = 10;
 
         if (generate_test_files(sizes, count)){

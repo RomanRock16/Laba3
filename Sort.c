@@ -3,10 +3,15 @@
 static int need_swap(int left_val, int right_val, int parametr);
 static int peek_head(Deck* deck, int* out_val);
 static void sift_up(int* root, Deck* parents, int parents_size, Deck* leaves, int leaves_size, int parametr);
-static void sift_down_parents_rec(int* root, Deck* parents, int parents_size, Deck* leaves, int leaves_size,
-                                  Deck* prefix, int cur_pos, int k, int parametr);
-static void sift_down_branch(int* root, Deck* parents, int parents_size, Deck* leaves, int leaves_size, int k, int parametr);
+static void sift_down_parents_rec(Deck* parents, int parents_size, Deck* leaves, int leaves_size,
+                                  Deck* prefix, int cur_pos, int k, int moving_val, int parametr);
+static void sift_down_branch(int* root, Deck* parents, int parents_size, Deck* leaves, int leaves_size, int parametr);
 
+/*
+ * Пузырьковая сортировка дека (оставлена для сравнения на графиках и режима работы с файлом).
+ * parametr = 1  -> сортировка по возрастанию
+ * parametr = -1 -> сортировка по убыванию
+ */
 Deck* bubble_sort(Deck* deck, int parametr) {
     if (is_empty(deck)) {
         return deck;
@@ -29,8 +34,7 @@ Deck* bubble_sort(Deck* deck, int parametr) {
             if (need_swap(current, next, parametr)) {
                 push_tail(temp_deck, next);
                 swapped = 1;
-            } 
-            else {
+            } else {
                 push_tail(temp_deck, current);
                 current = next;
             }
@@ -46,11 +50,19 @@ Deck* bubble_sort(Deck* deck, int parametr) {
     return deck;
 }
 
+/*
+ * Пирамидальная сортировка (Heap Sort) исключительно на деках, без структур и узлов дерева.
+ * Пирамида разбита на:
+ *   1) root — главный корень пирамиды (вершина кучи)
+ *   2) left_parents / left_leaves — внутренние узлы и нижний слой листьев левого поддерева
+ *   3) right_parents / right_leaves — внутренние узлы и нижний слой листьев правого поддерева
+ */
 Deck* heap_sort(Deck* deck, int parametr) {
     if (is_empty(deck)) {
         return deck;
     }
 
+    // --- БЛОК 1: Инициализация пирамиды ---
     int root = 0;
     Deck* left_parents = create_deck();
     Deck* left_leaves = create_deck();
@@ -65,13 +77,11 @@ Deck* heap_sort(Deck* deck, int parametr) {
     // Первый элемент из входного дека сразу становится корнем пирамиды
     pop_head(deck, &root);
 
-    //  БЛОК 1: Построение пирамиды (вставка элементов и просеивание вверх) 
+    // --- БЛОК 2: Построение пирамиды (вставка элементов и просеивание вверх) ---
     while (pop_head(deck, &temp)) {
         // Если текущий уровень заполнен полностью (и слева, и справа по level_cap элементов),
         // переносим все листья в конец деков родителей и переходим на следующий уровень (в 2 раза шире)
-        if (left_count == level_cap && right_count == level_cap) 
-        
-        {
+        if (left_count == level_cap && right_count == level_cap) {
             int val = 0;
             while (pop_head(left_leaves, &val)) {
                 push_tail(left_parents, val);
@@ -93,8 +103,7 @@ Deck* heap_sort(Deck* deck, int parametr) {
             left_count++;
             // Восстанавливаем свойство кучи только в левой ветке
             sift_up(&root, left_parents, parents_size, left_leaves, left_count, parametr);
-        }
-        else {
+        } else {
             push_tail(right_leaves, temp);
             right_count++;
             // Восстанавливаем свойство кучи только в правой ветке
@@ -102,7 +111,7 @@ Deck* heap_sort(Deck* deck, int parametr) {
         }
     }
 
-    //  БЛОК 2: Извлечение корня и рекурсивная перестройка кучи (спуск вниз) 
+    // --- БЛОК 3: Извлечение корня и рекурсивная перестройка кучи (спуск вниз) ---
     while (1) {
         // Выгружаем текущий минимум (или максимум) из root в конец отсортированного дека
         push_tail(deck, root);
@@ -133,8 +142,7 @@ Deck* heap_sort(Deck* deck, int parametr) {
         if (right_count > 0) {
             pop_tail(right_leaves, &root);
             right_count--;
-        } 
-        else {
+        } else {
             pop_tail(left_leaves, &root);
             left_count--;
         }
@@ -155,24 +163,23 @@ Deck* heap_sort(Deck* deck, int parametr) {
             if (need_swap(left_top, right_top, parametr)) {
                 // Правый потомок приоритетнее левого
                 if (need_swap(root, right_top, parametr)) {
-                    sift_down_branch(&root, right_parents, parents_size, right_leaves, right_count, 1, parametr);
+                    sift_down_branch(&root, right_parents, parents_size, right_leaves, right_count, parametr);
                 }
-            } 
-            else {
+            } else {
                 // Левый потомок приоритетнее (или равен) правому
                 if (need_swap(root, left_top, parametr)) {
-                    sift_down_branch(&root, left_parents, parents_size, left_leaves, left_count, 1, parametr);
+                    sift_down_branch(&root, left_parents, parents_size, left_leaves, left_count, parametr);
                 }
             }
-        } 
-        else if (has_left) {
+        } else if (has_left) {
             // Если есть только левый потомок
             if (need_swap(root, left_top, parametr)) {
-                sift_down_branch(&root, left_parents, parents_size, left_leaves, left_count, 1, parametr);
+                sift_down_branch(&root, left_parents, parents_size, left_leaves, left_count, parametr);
             }
         }
     }
 
+    // --- БЛОК 4: Освобождение памяти вспомогательных деков ---
     free_deck(left_parents);
     free_deck(left_leaves);
     free_deck(right_parents);
@@ -181,6 +188,11 @@ Deck* heap_sort(Deck* deck, int parametr) {
     return deck;
 }
 
+/*
+ * Функция сравнения двух элементов в зависимости от направления сортировки:
+ * parametr == 1  (по возрастанию): строим min-кучу, меняем если родитель > потомка
+ * parametr == -1 (по убыванию):    строим max-кучу, меняем если родитель < потомка
+ */
 static int need_swap(int left_val, int right_val, int parametr) {
     if (parametr == 1) {
         return left_val > right_val;
@@ -191,6 +203,10 @@ static int need_swap(int left_val, int right_val, int parametr) {
     return 0;
 }
 
+/*
+ * Подсматривает первый элемент дека (head) без его удаления и нарушения порядка элементов.
+ * Возвращает 1, если дек не пуст, и 0, если дек пуст.
+ */
 static int peek_head(Deck* deck, int* out_val) {
     if (!pop_head(deck, out_val)) {
         return 0;
@@ -200,9 +216,9 @@ static int peek_head(Deck* deck, int* out_val) {
 }
 
 /*
- Просеивание вверх (всплытие) только что добавленного листа внутри ОДНОГО поддерева.
- Использует временный дек prefix для частичной прокрутки parents (трогаем элементы только от 1 до parent_idx,
- не прокручивая весь дек до конца).
+ * Просеивание вверх (всплытие) только что добавленного листа внутри ОДНОГО поддерева.
+ * Использует временный дек prefix для частичной прокрутки parents (трогаем элементы только от 1 до parent_idx,
+ * не прокручивая весь дек до конца).
  */
 static void sift_up(int* root, Deck* parents, int parents_size, Deck* leaves, int leaves_size, int parametr) {
     // Порядковый номер нового элемента внутри данного поддерева (нумерация с 1)
@@ -215,14 +231,11 @@ static void sift_up(int* root, Deck* parents, int parents_size, Deck* leaves, in
         if (need_swap(*root, cur_val, parametr)) {
             push_tail(leaves, *root);
             *root = cur_val;
-        } 
-        else {
+        } else {
             push_tail(leaves, cur_val);
         }
         return;
     }
-
-    
 
     // Индекс первого родителя в деке parents
     int parent_idx = k / 2;
@@ -268,8 +281,7 @@ static void sift_up(int* root, Deck* parents, int parents_size, Deck* leaves, in
             // Родитель опускается на позицию k, продолжаем подниматься выше
             push_head(parents, par_val);
             k = next_parent;
-        } 
-        else {
+        } else {
             // Нашли правильное место для cur_val: ставим его на позицию k и возвращаем остаток prefix
             push_head(parents, cur_val);
             push_tail(prefix, par_val);
@@ -285,8 +297,7 @@ static void sift_up(int* root, Deck* parents, int parents_size, Deck* leaves, in
     if (need_swap(*root, cur_val, parametr)) {
         push_head(parents, *root);
         *root = cur_val;
-    } 
-    else {
+    } else {
         push_head(parents, cur_val);
     }
 
@@ -294,43 +305,38 @@ static void sift_up(int* root, Deck* parents, int parents_size, Deck* leaves, in
 }
 
 /*
-  Рекурсивное просеивание вниз внутри дека parents за один однонаправленный проход.
-    cur_pos — текущая позиция головы parents (начинается с 1)
-    k       — индекс узла в поддереве, в который мы сейчас спустились
-    prefix  — пройденный путь от начала parents (после рекурсии возвращается обратно в голову parents)
+ * Рекурсивное просеивание вниз внутри дека parents за один однонаправленный проход.
+ *   cur_pos    — текущая позиция головы parents (начинается с 1)
+ *   k          — индекс узла в поддереве, в который мы сейчас спускаем число moving_val
+ *   moving_val — значение, которое спускается сверху вниз до своего итогового места в пирамиде
+ *   prefix     — пройденный путь от начала parents (после рекурсии возвращается обратно в голову parents)
  */
-static void sift_down_parents_rec(int* root, Deck* parents, int parents_size, Deck* leaves, int leaves_size,
-                                  Deck* prefix, int cur_pos, int k, int parametr) {
+static void sift_down_parents_rec(Deck* parents, int parents_size, Deck* leaves, int leaves_size,
+                                  Deck* prefix, int cur_pos, int k, int moving_val, int parametr) {
     int total = parents_size + leaves_size;
     int val = 0;
 
-    // 1. Докручиваем дек parents от текущей позиции cur_pos до узла k, складывая пройденное в prefix
+    // 1. Докручиваем дек parents от текущей позиции cur_pos до узла k, складывая пройденное в prefix.
+    // Сам узел k из parents не читаем: его старое значение уже поднято на уровень выше.
     while (cur_pos < k) {
         pop_head(parents, &val);
         push_tail(prefix, val);
         cur_pos++;
     }
 
-    // 2. Извлекаем старое значение узла k в *root (поднимаем его на место родителя),
-    // а спускаемое сверху значение сохраняем в placed_val
-    int k_val = 0;
-    pop_head(parents, &k_val);
-    int placed_val = *root;
-    *root = k_val;
-
     // Вычисляем индексы левого и правого потомков узла k в поддереве
     int left_child = 2 * k;
     int right_child = 2 * k + 1;
 
-    // 3. Если потомков нет (дошли до дна ветки) — фиксируем placed_val на позиции k и завершаем рекурсию
+    // 2. Если потомков нет (дошли до дна ветки) — фиксируем moving_val на позиции k и завершаем рекурсию
     if (left_child > total) {
-        push_tail(prefix, placed_val);
+        push_tail(prefix, moving_val);
         return;
     }
 
-    // 4. СЛУЧАЙ А: Потомки узла k находятся внутри самого дека parents
+    // 3. СЛУЧАЙ А: Потомки узла k находятся внутри самого дека parents
     if (left_child <= parents_size) {
-        // Прокручиваем parents до левого потомка (2*k)
+        // Прокручиваем parents от позиции k + 1 до левого потомка (2*k)
         while (cur_pos + 1 < left_child) {
             pop_head(parents, &val);
             push_tail(prefix, val);
@@ -350,30 +356,27 @@ static void sift_down_parents_rec(int* root, Deck* parents, int parents_size, De
             target_val = r_val;
         }
 
-        if (need_swap(placed_val, target_val, parametr)) {
-            // Лучший потомок встает на позицию k (в prefix), нетронутый потомок и placed_val возвращаются в голову parents,
-            // и рекурсия продолжается вниз по ветке выбранного потомка (target_child)
+        if (need_swap(moving_val, target_val, parametr)) {
+            // Приоритетный потомок поднимается на позицию k (в prefix), нетронутый потомок возвращается
+            // в голову parents (его позиция не равна target_child), а moving_val рекурсивно спускается дальше
             push_tail(prefix, target_val);
             if (target_child == left_child) {
                 push_head(parents, r_val);
-                push_head(parents, placed_val);
-            } 
-            else {
-                push_head(parents, placed_val);
+                sift_down_parents_rec(parents, parents_size, leaves, leaves_size, prefix, cur_pos + 2, target_child, moving_val, parametr);
+            } else {
                 push_head(parents, l_val);
+                sift_down_parents_rec(parents, parents_size, leaves, leaves_size, prefix, cur_pos + 1, target_child, moving_val, parametr);
             }
-            sift_down_parents_rec(root, parents, parents_size, leaves, leaves_size, prefix, cur_pos + 1, target_child, parametr);
-        } 
-        else {
-            // Спуск завершен: ставим placed_val на позицию k, детей возвращаем обратно в голову parents
-            push_tail(prefix, placed_val);
+        } else {
+            // Спуск завершен: ставим moving_val на позицию k, обоих детей возвращаем обратно в голову parents
+            push_tail(prefix, moving_val);
             push_head(parents, r_val);
             push_head(parents, l_val);
         }
         return;
     }
 
-    // 5. СЛУЧАЙ Б: Потомки узла k находятся в деке листьев (leaves — последний уровень ветки)
+    // 4. СЛУЧАЙ Б: Потомки узла k находятся в деке листьев (leaves — последний уровень ветки)
     int leaf_left = left_child - parents_size;
     Deck* leaf_pref = create_deck();
 
@@ -399,25 +402,22 @@ static void sift_down_parents_rec(int* root, Deck* parents, int parents_size, De
         }
     }
 
-    // Если нужно обменять placed_val с выбранным листом — делаем обмен; иначе оставляем как есть
-    if (need_swap(placed_val, target_val, parametr)) {
+    // Если нужно обменять moving_val с выбранным листом — делаем обмен; иначе оставляем как есть
+    if (need_swap(moving_val, target_val, parametr)) {
         push_tail(prefix, target_val);
         if (has_r) {
             if (target_child == left_child) {
                 push_head(leaves, r_val);
-                push_head(leaves, placed_val);
-            } 
-            else {
-                push_head(leaves, placed_val);
+                push_head(leaves, moving_val);
+            } else {
+                push_head(leaves, moving_val);
                 push_head(leaves, l_val);
             }
-        } 
-        else {
-            push_head(leaves, placed_val);
+        } else {
+            push_head(leaves, moving_val);
         }
-    } 
-    else {
-        push_tail(prefix, placed_val);
+    } else {
+        push_tail(prefix, moving_val);
         if (has_r) {
             push_head(leaves, r_val);
         }
@@ -432,22 +432,29 @@ static void sift_down_parents_rec(int* root, Deck* parents, int parents_size, De
 }
 
 /*
-Точка входа для просеивания нового root вниз по выбранному поддереву (левой или правой ветке).
-Обрабатывает случай пустого дека parents и восстанавливает порядок элементов из prefix после рекурсии.
+ * Точка входа для просеивания нового root вниз по выбранному поддереву (левой или правой ветке).
+ * Поднимает вершину поддерева на место *root и запускает рекурсивный спуск старого значения *root.
  */
-static void sift_down_branch(int* root, Deck* parents, int parents_size, Deck* leaves, int leaves_size, int k, int parametr) {
+static void sift_down_branch(int* root, Deck* parents, int parents_size, Deck* leaves, int leaves_size, int parametr) {
+    int moving_val = *root;
+
     // Если родителей в ветке нет (в ней всего 1 лист на позиции k = 1), меняем его с *root напрямую
     if (parents_size == 0) {
         int leaf_val = 0;
         pop_head(leaves, &leaf_val);
-        push_head(leaves, *root);
+        push_head(leaves, moving_val);
         *root = leaf_val;
         return;
     }
 
-    // Запускаем однопроходную рекурсию по parents и возвращаем пройденный путь обратно в голову parents
+    // Поднимаем вершину поддерева (узел k = 1 из головы parents) на место главного *root,
+    // а старое значение *root (moving_val) спускаем рекурсивно вниз начиная с позиции k = 1
+    int top_val = 0;
+    pop_head(parents, &top_val);
+    *root = top_val;
+
     Deck* prefix = create_deck();
-    sift_down_parents_rec(root, parents, parents_size, leaves, leaves_size, prefix, 1, k, parametr);
+    sift_down_parents_rec(parents, parents_size, leaves, leaves_size, prefix, 1, 1, moving_val, parametr);
 
     int val = 0;
     while (pop_tail(prefix, &val)) {

@@ -1,4 +1,4 @@
-.PHONY: all clean
+.PHONY: all clean graph
 all: lab_app
 
 clean: 
